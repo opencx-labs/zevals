@@ -72,6 +72,11 @@ export function langChainMessagesToZEvals(messages: LCBaseMessage[]): Message[] 
   });
 }
 
+/**
+ * Converts one message. Assistant tool calls are not converted: a single message cannot tell
+ * whether its calls are answered, and providers reject unanswered ones. Convert whole transcripts
+ * with {@link langChainMessagesFromZEvals}, which keeps the answered calls.
+ */
 export function langChainMessageFromZEvals(messages: Message): LCBaseMessage | undefined {
   if (messages.role === 'system') {
     return new LCSystemMessage(messages.content);
@@ -88,8 +93,36 @@ export function langChainMessageFromZEvals(messages: Message): LCBaseMessage | u
   }
 }
 
+/** Ids answered by the run of tool messages directly after `messages[index]`. */
+function answeredToolCallIds(messages: Message[], index: number): Set<string> {
+  const ids = new Set<string>();
+  for (let i = index + 1; i < messages.length; i++) {
+    const next = messages[i];
+    if (next.role !== 'tool') break;
+    if (next.tool_call_id !== undefined) ids.add(next.tool_call_id);
+  }
+  return ids;
+}
+
+/**
+ * Converts a transcript. An assistant tool call is kept (id, name and args) only when the tool
+ * messages directly after it answer it by id, as providers such as OpenAI require. Other calls are
+ * left out, as before: a zevals agent turn records the calls it made but not their results, and an
+ * id-less call cannot be matched to a result.
+ */
 export function langChainMessagesFromZEvals(messages: Message[]): LCBaseMessage[] {
-  return messages.flatMap((m) => {
+  return messages.flatMap((m, index) => {
+    if (m.role === 'assistant' && m.tool_calls?.length) {
+      const answered = answeredToolCallIds(messages, index);
+      return [
+        new LCAIMessage({
+          content: m.content,
+          tool_calls: m.tool_calls
+            .filter((tc) => tc.id !== undefined && answered.has(tc.id))
+            .map(({ id, name, args }) => ({ id, name, args })),
+        }),
+      ];
+    }
     const lcMessage = langChainMessageFromZEvals(m);
     return lcMessage ? [lcMessage] : [];
   });
@@ -102,10 +135,7 @@ export function langChainZEvalsSyntheticUser({
 }): SyntheticUser {
   return {
     async respond(params) {
-      const lcMessages = params.messages.flatMap((m) => {
-        const message = langChainMessageFromZEvals(m);
-        return message ? [message] : [];
-      });
+      const lcMessages = langChainMessagesFromZEvals(params.messages);
 
       const userResponse = await runnable.invoke(lcMessages);
 
@@ -121,10 +151,7 @@ export function langChainZEvalsAgent({
 }): Agent {
   return {
     async invoke({ messages }) {
-      const lcMessages = messages.flatMap((m) => {
-        const message = langChainMessageFromZEvals(m);
-        return message ? [message] : [];
-      });
+      const lcMessages = langChainMessagesFromZEvals(messages);
 
       const response = await runnable.invoke(lcMessages);
 
@@ -150,10 +177,7 @@ export function langChainZEvalsJudge({
 }): Judge {
   return {
     async invoke({ messages, schema }) {
-      const lcMessages = messages.flatMap((m) => {
-        const message = langChainMessageFromZEvals(m);
-        return message ? [message] : [];
-      });
+      const lcMessages = langChainMessagesFromZEvals(messages);
 
       // `schema` is a zod 4 schema (the zod @zevals/core ships). LangChain integrations built
       // for zod 3 turn it into an empty JSON Schema, so pass JSON Schema (draft-07, the
