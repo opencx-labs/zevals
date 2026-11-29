@@ -9,7 +9,10 @@ type FaithfulnessCriterionResult = {
 
 export function faithfulnessCriterion(params: {
   judge: Judge;
-  /** The threshold for the score to be considered successful. Number between 0 and 1.  Default is 1 */
+  /**
+   * The minimum fraction of claims the context must support for success (inclusive).
+   * Number between 0 and 1. Default is 1 (every claim supported).
+   */
   scoreThreshold?: number;
 }): Criterion<FaithfulnessCriterionResult> {
   return {
@@ -77,17 +80,36 @@ export function faithfulnessCriterion(params: {
         ],
       });
 
-      const score = Math.floor(results.filter((r) => r.supported).length / results.length);
+      // Verdicts for claim indexes that do not exist have no claim to report.
+      const output = {
+        results: results.flatMap((r) => {
+          const claim = claims[r.claim_index];
+          return claim === undefined ? [] : [{ claim, supported: r.supported }];
+        }),
+      };
+
+      // A claim the judge returned no verdict for is missing evidence, not a pass at any threshold.
+      const unjudged = claims.flatMap((_, i) =>
+        results.some((r) => r.claim_index === i) ? [] : [`[Claim ${i}]`],
+      );
+      if (unjudged.length > 0) {
+        return {
+          reason: `Judge returned no verdict for ${unjudged.join(', ')}`,
+          status: 'failure',
+          output,
+        };
+      }
+
+      // A claim with several verdicts counts as supported only if all of them say so.
+      const supported = claims.filter((_, i) =>
+        results.every((r) => r.claim_index !== i || r.supported),
+      ).length;
+      const score = supported / claims.length;
 
       return {
         reason: `${Math.floor(score * 100)}% of claims supported by context`,
-        status: score > (params.scoreThreshold ?? 1) ? 'success' : 'failure',
-        output: {
-          results: results.map((r) => ({
-            claim: claims[r.claim_index],
-            supported: r.supported,
-          })),
-        },
+        status: score >= (params.scoreThreshold ?? 1) ? 'success' : 'failure',
+        output,
       };
     },
   };
