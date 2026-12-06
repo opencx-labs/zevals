@@ -26,6 +26,7 @@ overrides:
   minimatch@9: '>=11.0.8 <12'
   minimatch@10: '>=11.0.8 <12'
   minimatch@11: '>=11.0.8 <12'
+  cross-spawn@7: '>=7.1.2 <8'
   rollup: ^4.59.0
   ajv@6: ^6.14.0
   ajv@8: ^8.18.0
@@ -1012,8 +1013,8 @@ packages:
     resolution: {integrity: sha512-KIHbLJqu73RGr/hnbrO9uBeixNGuvSQjul/jdFvS/KFSIH1hWVd1ng7zOHx+YrEfInLG7q4n6GHQ9cDtxv/P6g==}
     engines: {node: '>= 0.10'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   debug@4.4.0:
@@ -2519,7 +2520,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.5
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.6
       eventsource-parser: 3.0.1
       express: 5.2.1
@@ -2976,7 +2977,7 @@ snapshots:
       object-assign: 4.1.1
       vary: 1.1.2
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -3105,7 +3106,7 @@ snapshots:
       '@types/json-schema': 7.0.15
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.0
       escape-string-regexp: 4.0.0
       eslint-scope: 8.3.0

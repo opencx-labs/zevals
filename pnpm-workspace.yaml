@@ -27,6 +27,8 @@ overrides:
   'minimatch@9': '>=11.0.8 <12'
   'minimatch@10': '>=11.0.8 <12'
   'minimatch@11': '>=11.0.8 <12'
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f — cross-spawn command injection on Windows, all fixed by 7.1.1.
+  'cross-spawn@7': '>=7.1.2 <8'
   'rollup': '^4.59.0'
   'ajv@6': '^6.14.0'
   'ajv@8': '^8.18.0'
