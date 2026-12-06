@@ -46,6 +46,13 @@ export async function evaluate<A extends Agent>({ agent, segments }: EvaluationP
 
     const segmentResult = await segment.evaluate({ agent: _agent, previousActualMessages });
 
+    for (const res of segmentResult) {
+      // Eval promises are only collected after the last segment, so a criterion that rejects
+      // while a later segment is still running (or after one has thrown) would otherwise be an
+      // unhandled rejection. This marks it handled; `evalResult` itself still rejects below.
+      if (res.type === 'eval') res.evalResult.then(undefined, () => undefined);
+    }
+
     evaluatedSegmentPromises.push(...segmentResult);
   }
 
