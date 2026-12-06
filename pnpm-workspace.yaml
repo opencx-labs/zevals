@@ -23,8 +23,12 @@ overrides:
   'yaml': '^2.8.3'
   'flatted': '^3.4.2'
   'minimatch@3': '^3.1.4'
-  'minimatch@9': '>=11.0.1 <12'
-  'minimatch@10': '>=11.0.1 <12'
+  # GHSA-cf2h-pxjq-68xw / GHSA-hqmv-qgp3-jx75 / GHSA-c859-jr93-m5j4 — minimatch, fixed only in 11.0.8.
+  'minimatch@9': '>=11.0.8 <12'
+  'minimatch@10': '>=11.0.8 <12'
+  'minimatch@11': '>=11.0.8 <12'
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f — cross-spawn command injection on Windows, all fixed by 7.1.1.
+  'cross-spawn@7': '>=7.1.2 <8'
   'rollup': '^4.59.0'
   'ajv@6': '^6.14.0'
   'ajv@8': '^8.18.0'
@@ -33,7 +37,8 @@ overrides:
   'body-parser': '^2.4.0'
   'js-yaml': '>=4.3.2 <5'
   'nanoid@3': '>=3.3.18 <4'
-  'glob@14': '>=14.0.2 <15'
+  # GHSA-qxr8-q827-836c — glob ignore patterns lack the braceExpandMax limit, fixed in 14.0.6.
+  'glob@14': '>=14.0.6 <15'
   'jsondiffpatch': '^0.7.6'
   '@eslint/plugin-kit': '^0.3.4'
   'form-data': '>=4.0.6 <5'
