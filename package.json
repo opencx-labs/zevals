@@ -33,14 +33,14 @@
     "eslint-plugin-unused-imports": "^4.1.4",
     "prettier": "^3.5.3",
     "typescript": "^5.8.3",
-    "vite": "^6.4.4",
+    "vite": "^6.4.6",
     "vitest": "^4.1.12"
   },
   "pnpm": {
     "overrides": {
       "fast-uri": ">=3.1.9 <4",
       "ip-address": "^10.7.4",
-      "hono": ">=4.13.11 <5",
+      "hono": ">=4.13.26 <5",
       "@hono/node-server": ">=2.1.3 <3",
       "@fastify/static": "^10.1.10",
       "fastify@5": ">=5.12.6 <6",
